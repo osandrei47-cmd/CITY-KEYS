@@ -9,6 +9,8 @@ import { RoomsFilter } from "@/components/ui/rooms-filter";
 import { ComingSoonNote } from "@/components/ui/coming-soon-note";
 import { PhotoLightbox } from "@/components/ui/photo-lightbox";
 import { ZhkPresentationForm } from "@/components/zhk/presentation-form";
+import { YamburgGallery, YamburgMap } from "@/components/zhk/yamburg-details";
+import type { Offers } from "@/lib/yamburg-units";
 import { YamburgApartmentPicker } from "@/components/zhk/yamburg-apartment-picker";
 import { IconCheck } from "@/components/ui/icons";
 import { getPayloadClient } from "@/lib/payload-client";
@@ -57,6 +59,24 @@ async function getComplexListings(complexId: number, excludeIds: number[] = [], 
   );
 }
 
+async function getYamburgOffers(complexId: number): Promise<Offers> {
+  const payload = await getPayloadClient();
+  const { docs } = await payload.find({
+    collection: "apartments",
+    where: { residentialComplex: { equals: complexId } },
+    select: { apartmentNumber: true, status: true, price: true, pricePerSquareMeter: true },
+    depth: 0,
+    pagination: false,
+  });
+  const offers: Offers = {};
+  for (const { apartmentNumber, status, price, pricePerSquareMeter } of docs) {
+    if (status !== "availability-unknown" || price || pricePerSquareMeter) {
+      offers[apartmentNumber] = { status, price, pricePerSquareMeter };
+    }
+  }
+  return offers;
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -68,8 +88,12 @@ export async function generateMetadata({
     return { title: "ЖК — CITY KEYS" };
   }
 
-  const title = buildComplexMetaTitle(complex);
-  const description = buildComplexMetaDescription(complex);
+  const title = slug === "yamburg"
+    ? "ЖК «Ямбург», корпус 4 в Кингисеппе — планировки квартир | CITY KEYS"
+    : buildComplexMetaTitle(complex);
+  const description = slug === "yamburg"
+    ? "Квартиры в ЖК «Ямбург» на ул. Воровского, 50, корпус 4. Выберите подъезд и этаж, посмотрите фотографии дома и расположение на карте, распечатайте план квартиры."
+    : buildComplexMetaDescription(complex);
   const cover = isMediaDoc(complex.coverPhoto) ? complex.coverPhoto : null;
   const image: OgImage = cover?.url
     ? {
@@ -78,7 +102,9 @@ export async function generateMetadata({
         height: cover.height ?? undefined,
         alt: cover.alt || title,
       }
-    : DEFAULT_OG_IMAGE;
+    : slug === "yamburg"
+      ? { url: "/images/yamburg/gallery/aerial.webp", width: 1920, height: 1080, alt: title }
+      : DEFAULT_OG_IMAGE;
 
   return {
     title,
@@ -102,7 +128,7 @@ export default async function ResidentialComplexPage({
   if (!complex) notFound();
   const isYamburg = complex.slug === "yamburg";
 
-  const [fetchedListings, hasPresentation, hasVideo] = await Promise.all([
+  const [fetchedListings, hasPresentation, hasVideo, offers] = await Promise.all([
     getComplexListings(
       complex.id,
       isYamburg ? [36, 37, 40] : [],
@@ -110,6 +136,7 @@ export default async function ResidentialComplexPage({
     ),
     zhkPresentationExists(complex.slug),
     zhkVideoExists(complex.slug),
+    isYamburg ? getYamburgOffers(complex.id) : {},
   ]);
 
   // Сначала все 1-комнатные, потом 2-комнатные и т.д. — сортировка стабильна,
@@ -142,8 +169,13 @@ export default async function ResidentialComplexPage({
     <>
       <PageHero
         eyebrow="Новостройка"
-        title={complex.title}
-        subtitle={complex.shortDescription || undefined}
+        title={isYamburg ? "ЖК «Ямбург», корпус 4" : complex.title}
+        subtitle={isYamburg ? "Кингисепп · ул. Воровского, 50" : complex.shortDescription || undefined}
+        ctas={isYamburg ? [
+          { label: "Выбрать квартиру", href: "#apartments" },
+          { label: "Фото", href: "#photos", variant: "ghost" },
+          { label: "На карте", href: "#location", variant: "ghost" },
+        ] : undefined}
         photoSrc={cover?.url || (isYamburg ? "/images/yamburg/facade.webp" : undefined)}
         photoAlt={cover?.alt || (isYamburg ? "Фасад корпуса 4 ЖК «Ямбург» в Кингисеппе" : complex.title)}
         photoAssetHint={`фото ЖК «${complex.title}»`}
@@ -182,7 +214,20 @@ export default async function ResidentialComplexPage({
         </div>
 
         <div className={`mt-8 grid gap-10 ${keyFacts ? "md:grid-cols-[1.3fr_1fr]" : ""}`}>
-          {complex.description ? (
+          {isYamburg && !complex.description ? (
+            <div>
+              <h2 className="text-xl font-extrabold">Квартиры в корпусе 4</h2>
+              <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-ink-secondary">
+                В пяти подъездах дома расположены одно-, двух- и трёхкомнатные квартиры.
+                На плане этажа видно, где находится квартира относительно лифта и лестницы
+                и на какую сторону выходят окна.
+              </p>
+              <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-ink-secondary">
+                Откройте квартиру, чтобы сравнить площади комнат, кухни и лоджии.
+                Планировку можно увеличить, распечатать или отправить близким по ссылке.
+              </p>
+            </div>
+          ) : complex.description ? (
             <div className="prose-listing text-[14.5px] leading-relaxed text-ink-secondary">
               <RichText data={complex.description} />
             </div>
@@ -223,6 +268,8 @@ export default async function ResidentialComplexPage({
         </Section>
       ) : null}
 
+      {isYamburg ? <YamburgGallery /> : null}
+
       {gallery.length ? (
         <Section className="pt-0">
           <Eyebrow>Галерея</Eyebrow>
@@ -237,7 +284,7 @@ export default async function ResidentialComplexPage({
         </Section>
       ) : null}
 
-      <Section className="pt-0 pb-24">
+      <Section id={isYamburg ? "apartments" : undefined} className="scroll-mt-20 pt-0 pb-24">
         <div className="mb-6 flex flex-col gap-4">
           <h2 className="text-[22px] font-extrabold">Планировки</h2>
           {!isYamburg ? (
@@ -251,7 +298,7 @@ export default async function ResidentialComplexPage({
             <h3 className="mb-6 mt-3 text-[20px] font-extrabold">
               Выберите квартиру на плане дома
             </h3>
-            <YamburgApartmentPicker />
+            <YamburgApartmentPicker offers={offers} />
           </div>
         ) : null}
 
@@ -285,6 +332,7 @@ export default async function ResidentialComplexPage({
           <ComingSoonNote>Планировки скоро появятся — следите за обновлениями.</ComingSoonNote>
         ) : null}
       </Section>
+      {isYamburg ? <YamburgMap /> : null}
     </>
   );
 }

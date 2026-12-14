@@ -11,7 +11,7 @@ import {
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import yamburgLayout from "@/data/yamburg-layout.json";
-import { units, formatArea } from "@/lib/yamburg-units";
+import { units, formatArea, formatPrice, statusLabels, type Offers, type Offer } from "@/lib/yamburg-units";
 
 type SectionLayout = (typeof yamburgLayout.sections)[number];
 type SectionPoint = SectionLayout["apartments"][number];
@@ -84,12 +84,32 @@ function polygonStyle(points: number[][], width: number, height: number) {
   };
 }
 
-export function YamburgApartmentPicker() {
-  const unit = useSearchParams().get("unit");
-  return <FloorPicker key={unit} unit={unit} />;
+const statusColor: Record<Offer["status"], string> = {
+  "availability-unknown": "text-ink-secondary",
+  available: "text-emerald-300",
+  reserved: "text-accent",
+  sold: "text-ink-secondary",
+};
+
+function OfferSummary({ offer }: { offer?: Offer }) {
+  const status = offer?.status ?? "availability-unknown";
+  const price = offer?.price;
+  const rate = offer?.pricePerSquareMeter;
+  return (
+    <span className="mt-3 block border-t border-line pt-2 text-xs">
+      <span className={`block font-semibold ${statusColor[status]}`}>{statusLabels[status]}</span>
+      {price && price > 0 ? <span className="mt-1 block text-sm font-bold">{formatPrice(price)}</span> : null}
+      {rate && rate > 0 ? <span className="mt-1 block text-ink-secondary">{formatPrice(rate)} за м²</span> : null}
+    </span>
+  );
 }
 
-function FloorPicker({ unit }: { unit: string | null }) {
+export function YamburgApartmentPicker({ offers }: { offers: Offers }) {
+  const unit = useSearchParams().get("unit");
+  return <FloorPicker key={unit} unit={unit} offers={offers} />;
+}
+
+function FloorPicker({ unit, offers }: { unit: string | null; offers: Offers }) {
   const router = useRouter();
   const initial = units.find(item => String(item.apartmentNumber) === unit);
   const [selectedEntrance, setSelectedEntrance] = useState<number | null>(initial?.entrance ?? null);
@@ -311,7 +331,7 @@ function FloorPicker({ unit }: { unit: string | null }) {
                     key={apartmentNumber}
                     href={path}
                     prefetch={false}
-                    aria-label={`Выбрать квартиру №${apartmentNumber}`}
+                    aria-label={`Выбрать квартиру №${apartmentNumber}. ${statusLabels[offers[apartmentNumber]?.status ?? "availability-unknown"]}`}
                     onNavigate={() => remember(index)}
                     onPointerEnter={() => setHoveredIndex(index)}
                     onPointerLeave={() => setHoveredIndex(null)}
@@ -356,17 +376,18 @@ function FloorPicker({ unit }: { unit: string | null }) {
                 onPointerLeave={() => setHoveredIndex(null)}
                 onFocus={() => setHoveredIndex(apartment.index)}
                 onBlur={() => setHoveredIndex(null)}
-                className={`flex items-center justify-between gap-4 rounded-[4px] border p-4 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+                className={`flex items-start justify-between gap-2 rounded-[4px] border p-4 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
                   selectedIndex === apartment.index
                     ? "border-accent bg-accent/10"
                     : "border-line bg-surface hover:border-accent/60"
                 }`}
               >
-                <span>
+                <span className="min-w-0 flex-1">
                   <span className="block text-[14px] font-bold">Квартира №{apartment.apartmentNumber}</span>
                   <span className="mt-1 block text-[12px] text-ink-secondary">
                     {apartment.template.rooms}-комн. · {formatArea(apartment.template.areaTotal)} м²
                   </span>
+                  <OfferSummary offer={offers[apartment.apartmentNumber]} />
                 </span>
                 <span className="text-[11px] text-ink-secondary">{apartment.index + 1} из {floorApartments.length}</span>
               </Link>

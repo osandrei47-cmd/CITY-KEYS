@@ -9,6 +9,9 @@ const templatesByKey = new Map(
   ] as const),
 );
 
+export type Offer = Pick<Apartment, "status" | "price" | "pricePerSquareMeter">;
+export type Offers = Partial<Record<number, Offer>>;
+
 export const statusLabels: Record<Apartment["status"], string> = {
   "availability-unknown": "Наличие уточняется",
   available: "Свободна",

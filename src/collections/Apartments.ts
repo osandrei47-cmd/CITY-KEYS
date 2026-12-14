@@ -2,21 +2,24 @@ import type { CollectionConfig } from "payload";
 
 export const Apartments: CollectionConfig = {
   slug: "apartments",
+  defaultSort: "apartmentNumber",
   labels: {
     singular: "Квартира в новостройке",
     plural: "Квартирография",
   },
   admin: {
+    description: "Найдите квартиру по номеру. Откройте её, измените статус или цены и нажмите «Сохранить».",
     useAsTitle: "apartmentNumber",
     defaultColumns: [
       "apartmentNumber",
+      "status",
+      "price",
+      "pricePerSquareMeter",
       "residentialComplex",
       "entrance",
       "floor",
       "rooms",
       "areaTotal",
-      "price",
-      "status",
     ],
     listSearchableFields: ["apartmentNumber", "apartmentKey"],
   },
@@ -53,6 +56,46 @@ export const Apartments: CollectionConfig = {
       min: 1,
       max: 256,
       index: true,
+    },
+    {
+      name: "status",
+      label: "Статус квартиры",
+      type: "select",
+      required: true,
+      defaultValue: "availability-unknown",
+      admin: { description: "Для проданных и забронированных квартир запись на просмотр закрыта." },
+      index: true,
+      options: [
+        { label: "Наличие уточняется", value: "availability-unknown" },
+        { label: "Свободна", value: "available" },
+        { label: "Забронирована", value: "reserved" },
+        { label: "Продана", value: "sold" },
+      ],
+    },
+    {
+      type: "row",
+      fields: [
+        {
+          name: "pricePerSquareMeter",
+          label: "Цена за м², ₽",
+          type: "number",
+          min: 0,
+          admin: {
+            width: "50%",
+            description: "Цена за один квадратный метр в рублях. Автоматического пересчёта нет.",
+          },
+        },
+        {
+          name: "price",
+          label: "Полная стоимость, ₽",
+          type: "number",
+          min: 0,
+          admin: {
+            width: "50%",
+            description: "Укажите полную сумму в рублях. Чтобы скрыть цену, очистите поле.",
+          },
+        },
+      ],
     },
     {
       type: "row",
@@ -142,45 +185,6 @@ export const Apartments: CollectionConfig = {
           min: 0,
           admin: { width: "34%" },
         },
-      ],
-    },
-    {
-      type: "row",
-      fields: [
-        {
-          name: "pricePerSquareMeter",
-          label: "Цена за м², ₽",
-          type: "number",
-          min: 0,
-          admin: {
-            width: "50%",
-            description: "Не заполняйте, пока стоимость не подтверждена.",
-          },
-        },
-        {
-          name: "price",
-          label: "Полная стоимость, ₽",
-          type: "number",
-          min: 0,
-          admin: {
-            width: "50%",
-            description: "Не заполняйте, пока стоимость не подтверждена.",
-          },
-        },
-      ],
-    },
-    {
-      name: "status",
-      label: "Статус квартиры",
-      type: "select",
-      required: true,
-      defaultValue: "availability-unknown",
-      index: true,
-      options: [
-        { label: "Наличие уточняется", value: "availability-unknown" },
-        { label: "Свободна", value: "available" },
-        { label: "Забронирована", value: "reserved" },
-        { label: "Продана", value: "sold" },
       ],
     },
     {

@@ -1,3 +1,4 @@
+import { ViewingRequest } from "@/components/zhk/viewing-request";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -84,8 +85,11 @@ export default async function UnitPage({ params }: Props) {
             {rate && rate > 0 ? <p className="text-sm">{formatPrice(rate)} за м²</p> : null}
           </div>
           <div className="no-print flex flex-col gap-3">
-            <a href={`tel:${AGENT_PHONE}`} className="inline-flex items-center justify-center gap-2 rounded-[3px] bg-accent px-3 py-3 text-sm font-bold text-accent-ink hover:brightness-110">
-              <Phone size={16} />{status === "sold" ? "Подобрать другую квартиру" : price && price > 0 ? "Позвонить в агентство" : "Уточнить стоимость"}
+            {status !== "sold" && status !== "reserved" && (
+              <ViewingRequest key={apartmentNumber} apartmentNumber={apartmentNumber} />
+            )}
+            <a href={`tel:${AGENT_PHONE}`} className="inline-flex items-center justify-center gap-2 rounded-[3px] border border-accent px-3 py-3 text-sm font-bold text-accent hover:bg-accent/10">
+              <Phone size={16} />{status === "sold" || status === "reserved" ? "Подобрать другую квартиру" : price && price > 0 ? "Позвонить в агентство" : "Уточнить стоимость"}
             </a>
             <PrintButton className="px-2" />
             <Share />
