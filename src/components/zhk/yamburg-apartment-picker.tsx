@@ -8,13 +8,13 @@ import {
   useRef,
   useState,
 } from "react";
-import apartmentTemplates from "@/data/yamburg-apartment-templates.json";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import yamburgLayout from "@/data/yamburg-layout.json";
-import type { Apartment } from "@/payload-types";
+import { units, formatArea } from "@/lib/yamburg-units";
 
 type SectionLayout = (typeof yamburgLayout.sections)[number];
 type SectionPoint = SectionLayout["apartments"][number];
-type ApartmentTemplate = (typeof apartmentTemplates)[number];
 
 type EncodedMask = {
   h: number;
@@ -26,43 +26,7 @@ type CachedMask = {
   pixels: Uint8Array;
 };
 
-type DisplayApartment = {
-  apartmentNumber: number;
-  index: number;
-  template: ApartmentTemplate;
-  status: Apartment["status"];
-  price: number | null;
-  pricePerSquareMeter: number | null;
-};
-
 const MASK_WIDTH = 700;
-const PHONE_NUMBER = "+79531474885";
-
-const templatesByKey = new Map(
-  apartmentTemplates.map((template) => [
-    `${template.section}-${template.templateNumber}`,
-    template,
-  ] as const),
-);
-
-const statusLabels: Record<Apartment["status"], string> = {
-  "availability-unknown": "Наличие уточняется",
-  available: "Свободна",
-  reserved: "Забронирована",
-  sold: "Продана",
-};
-
-function formatArea(value: number): string {
-  return new Intl.NumberFormat("ru-RU", {
-    maximumFractionDigits: 2,
-  }).format(value);
-}
-
-function formatPrice(value: number): string {
-  return `${new Intl.NumberFormat("ru-RU", {
-    maximumFractionDigits: 0,
-  }).format(value)} ₽`;
-}
 
 function decodeMask(mask: EncodedMask): Uint8Array {
   const encoded = window.atob(mask.runs);
@@ -120,14 +84,17 @@ function polygonStyle(points: number[][], width: number, height: number) {
   };
 }
 
-export function YamburgApartmentPicker({
-  apartments,
-}: {
-  apartments: Apartment[];
-}) {
-  const [selectedEntrance, setSelectedEntrance] = useState<number | null>(null);
-  const [selectedFloor, setSelectedFloor] = useState(2);
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+export function YamburgApartmentPicker() {
+  const unit = useSearchParams().get("unit");
+  return <FloorPicker key={unit} unit={unit} />;
+}
+
+function FloorPicker({ unit }: { unit: string | null }) {
+  const router = useRouter();
+  const initial = units.find(item => String(item.apartmentNumber) === unit);
+  const [selectedEntrance, setSelectedEntrance] = useState<number | null>(initial?.entrance ?? null);
+  const [selectedFloor, setSelectedFloor] = useState(initial?.floor ?? 2);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(initial?.index ?? null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [hoveredEntrance, setHoveredEntrance] = useState<number | null>(null);
   const [cachedMask, setCachedMask] = useState<CachedMask | null>(null);
@@ -140,39 +107,17 @@ export function YamburgApartmentPicker({
     ? null
     : yamburgLayout.sections.find((item) => item.entrance === selectedEntrance) ?? null;
 
-  const savedApartments = useMemo(
-    () => new Map(apartments.map((apartment) => [apartment.apartmentNumber, apartment])),
-    [apartments],
+  const floorApartments = useMemo(
+    () => units.filter(item => item.entrance === selectedEntrance && item.floor === selectedFloor),
+    [selectedEntrance, selectedFloor],
   );
-
-  const floorApartments = useMemo<DisplayApartment[]>(() => {
-    if (!section) return [];
-
-    return section.apartments.map((point, index) => {
-      const template = templatesByKey.get(`${section.entrance}-${point.templateNumber}`);
-      if (!template) {
-        throw new Error(`Не найдена планировка подъезда ${section.entrance}, позиция ${point.templateNumber}.`);
-      }
-
-      const apartmentNumber =
-        section.apartmentOffset + (selectedFloor - 2) * section.apartments.length + index + 1;
-      const saved = savedApartments.get(apartmentNumber);
-
-      return {
-        apartmentNumber,
-        index,
-        template,
-        status: saved?.status ?? "availability-unknown",
-        price: saved?.price ?? null,
-        pricePerSquareMeter: saved?.pricePerSquareMeter ?? null,
-      };
-    });
-  }, [savedApartments, section, selectedFloor]);
-
   const activeHighlight = hoveredIndex ?? selectedIndex;
-  const selectedApartment = selectedIndex === null
-    ? null
-    : floorApartments[selectedIndex] ?? null;
+
+  function remember(index: number) {
+    window.history.replaceState(null, "", floorApartments[index].back);
+    setSelectedIndex(index);
+  }
+
   const activeLookup =
     section && cachedMask?.entrance === section.entrance ? cachedMask.pixels : null;
 
@@ -286,7 +231,7 @@ export function YamburgApartmentPicker({
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div id="floor-plan" className="flex scroll-mt-20 flex-col gap-8">
       {section ? (
         <>
           <div className="flex flex-col gap-5">
@@ -353,22 +298,21 @@ export function YamburgApartmentPicker({
                 onClick={(event) => {
                   if (!activeLookup || !section) return;
                   const index = findApartmentIndex(event, activeLookup, section.apartments);
-                  if (index >= 0) setSelectedIndex(index);
+                  if (index >= 0) {
+                    remember(index);
+                    router.push(floorApartments[index].path);
+                  }
                 }}
               />
               {section.apartments.map((point, index) => {
-                const apartmentNumber =
-                  section.apartmentOffset +
-                  (selectedFloor - 2) * section.apartments.length +
-                  index +
-                  1;
+                const { apartmentNumber, path } = floorApartments[index];
                 return (
-                  <button
-                    key={`${point.templateNumber}-${index}`}
-                    type="button"
+                  <Link
+                    key={apartmentNumber}
+                    href={path}
+                    prefetch={false}
                     aria-label={`Выбрать квартиру №${apartmentNumber}`}
-                    aria-pressed={selectedIndex === index}
-                    onClick={() => setSelectedIndex(index)}
+                    onNavigate={() => remember(index)}
                     onPointerEnter={() => setHoveredIndex(index)}
                     onPointerLeave={() => setHoveredIndex(null)}
                     onFocus={() => setHoveredIndex(index)}
@@ -384,7 +328,7 @@ export function YamburgApartmentPicker({
                     }`}
                   >
                     {index + 1}
-                  </button>
+                  </Link>
                 );
               })}
             </figure>
@@ -403,11 +347,11 @@ export function YamburgApartmentPicker({
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {floorApartments.map((apartment) => (
-              <button
+              <Link
                 key={apartment.apartmentNumber}
-                type="button"
-                aria-pressed={selectedIndex === apartment.index}
-                onClick={() => setSelectedIndex(apartment.index)}
+                href={apartment.path}
+                prefetch={false}
+                onNavigate={() => remember(apartment.index)}
                 onPointerEnter={() => setHoveredIndex(apartment.index)}
                 onPointerLeave={() => setHoveredIndex(null)}
                 onFocus={() => setHoveredIndex(apartment.index)}
@@ -425,74 +369,10 @@ export function YamburgApartmentPicker({
                   </span>
                 </span>
                 <span className="text-[11px] text-ink-secondary">{apartment.index + 1} из {floorApartments.length}</span>
-              </button>
+              </Link>
             ))}
           </div>
 
-          {selectedApartment ? (
-            <article
-              className="grid gap-6 rounded-[4px] border border-line bg-surface p-5 md:grid-cols-[minmax(0,1fr)_minmax(280px,0.9fr)] md:p-7"
-              aria-live="polite"
-            >
-              <div>
-                <p className="text-[12px] font-bold uppercase tracking-wide text-accent">
-                  Позиция {selectedApartment.index + 1}
-                </p>
-                <h4 className="mt-2 text-[20px] font-extrabold">
-                  Квартира №{selectedApartment.apartmentNumber} · {selectedApartment.template.rooms}-комнатная
-                </h4>
-                <p className="mt-3 text-[13px] font-semibold text-ink-secondary">
-                  Подъезд {section.entrance} · {selectedFloor} этаж
-                </p>
-                <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-line pt-4 text-[13px]">
-                  {[
-                    ["Общая без лоджии", selectedApartment.template.areaTotal],
-                    ["Жилая", selectedApartment.template.areaLiving],
-                    ["Кухня", selectedApartment.template.areaKitchen],
-                    ["Лоджия", selectedApartment.template.areaBalcony],
-                    ["С учётом лоджии", selectedApartment.template.areaWithBalcony],
-                  ].map(([label, value]) => (
-                    <div key={label}>
-                      <dt className="text-ink-secondary">{label}</dt>
-                      <dd className="mt-1 font-semibold">{formatArea(Number(value))} м²</dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="mt-5 border-t border-line pt-4">
-                  <p className="text-[12px] text-ink-secondary">Стоимость</p>
-                  {selectedApartment.price !== null && selectedApartment.price > 0 ? (
-                    <p className="mt-1 text-[18px] font-extrabold">{formatPrice(selectedApartment.price)}</p>
-                  ) : (
-                    <a
-                      href={`tel:${PHONE_NUMBER}`}
-                      className="mt-2 inline-flex rounded-[3px] bg-accent px-4 py-3 text-[13px] font-bold text-accent-ink transition-colors hover:bg-[#e3ac6c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                    >
-                      Уточнить стоимость
-                    </a>
-                  )}
-                  {selectedApartment.pricePerSquareMeter !== null &&
-                  selectedApartment.pricePerSquareMeter > 0 ? (
-                    <p className="mt-2 text-[12px] text-ink-secondary">
-                      {formatPrice(selectedApartment.pricePerSquareMeter)} за м²
-                    </p>
-                  ) : null}
-                </div>
-                <p className="mt-4 text-[12px] font-semibold text-ink-secondary">
-                  Статус: {statusLabels[selectedApartment.status]}
-                </p>
-              </div>
-              <div className="relative flex min-h-[260px] items-center justify-center overflow-hidden rounded-[3px] bg-white">
-                <Image
-                  src={selectedApartment.template.planImage}
-                  alt={`Планировка квартиры №${selectedApartment.apartmentNumber}`}
-                  width={selectedApartment.template.planWidth}
-                  height={selectedApartment.template.planHeight}
-                  sizes="(max-width: 767px) 100vw, 45vw"
-                  className="h-full max-h-[560px] w-full object-contain"
-                />
-              </div>
-            </article>
-          ) : null}
         </>
       ) : (
         <>

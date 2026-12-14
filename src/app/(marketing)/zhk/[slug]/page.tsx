@@ -16,11 +16,10 @@ import { zhkPresentationExists } from "@/lib/zhk-presentation-s3";
 import { zhkVideoExists, zhkVideoUrl } from "@/lib/zhk-video";
 import { ZHK_KEY_FACTS } from "@/lib/zhk-key-facts";
 import { isMediaDoc, type Listing } from "@/lib/listing-types";
-import type { Apartment } from "@/payload-types";
 import {
   buildComplexMetaDescription,
   buildComplexMetaTitle,
-  complexStatusLabels,
+  getComplexStatusLabel,
   type ResidentialComplex,
 } from "@/lib/complex-types";
 import { roomsOrder, type RoomsValue } from "@/lib/zhk-filters";
@@ -56,18 +55,6 @@ async function getComplexListings(complexId: number, excludeIds: number[] = [], 
       !excludeIds.includes(listing.id) &&
       (!apartmentsOnly || listing.propertyType === "kvartiry"),
   );
-}
-
-async function getComplexApartments(complexId: number) {
-  const payload = await getPayloadClient();
-  const { docs } = await payload.find({
-    collection: "apartments",
-    where: { residentialComplex: { equals: complexId } },
-    sort: "apartmentNumber",
-    depth: 0,
-    limit: 200,
-  });
-  return docs as Apartment[];
 }
 
 export async function generateMetadata({
@@ -115,13 +102,12 @@ export default async function ResidentialComplexPage({
   if (!complex) notFound();
   const isYamburg = complex.slug === "yamburg";
 
-  const [fetchedListings, apartments, hasPresentation, hasVideo] = await Promise.all([
+  const [fetchedListings, hasPresentation, hasVideo] = await Promise.all([
     getComplexListings(
       complex.id,
       isYamburg ? [36, 37, 40] : [],
       isYamburg,
     ),
-    isYamburg ? getComplexApartments(complex.id) : Promise.resolve([]),
     zhkPresentationExists(complex.slug),
     zhkVideoExists(complex.slug),
   ]);
@@ -147,7 +133,7 @@ export default async function ResidentialComplexPage({
   const metaLines = [
     complex.address ? { label: "Адрес", value: complex.address } : null,
     complex.developer ? { label: "Застройщик", value: complex.developer } : null,
-    { label: "Статус", value: complexStatusLabels[complex.status] },
+    { label: "Статус", value: getComplexStatusLabel(complex) },
   ].filter((v): v is { label: string; value: string } => v !== null);
 
   const keyFacts = ZHK_KEY_FACTS[complex.slug];
@@ -265,7 +251,7 @@ export default async function ResidentialComplexPage({
             <h3 className="mb-6 mt-3 text-[20px] font-extrabold">
               Выберите квартиру на плане дома
             </h3>
-            <YamburgApartmentPicker apartments={apartments} />
+            <YamburgApartmentPicker />
           </div>
         ) : null}
 

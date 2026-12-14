@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Building2 } from "lucide-react";
 import { MeshGradientCard, MESH_GRADIENT_VARIANT_COUNT } from "./mesh-gradient-card";
 import { isMediaDoc } from "@/lib/listing-types";
-import { complexStatusLabels, type ResidentialComplex } from "@/lib/complex-types";
+import { getComplexStatusLabel, type ResidentialComplex } from "@/lib/complex-types";
 
 const statusBadgeClass: Record<ResidentialComplex["status"], string> = {
   planned: "bg-bg/80 text-ink-secondary backdrop-blur-sm",
@@ -39,7 +39,7 @@ export function ComplexCard({ complex }: { complex: ResidentialComplex }) {
           <span
             className={`rounded-[3px] px-2 py-1 text-[10.5px] font-bold ${statusBadgeClass[complex.status]}`}
           >
-            {complexStatusLabels[complex.status]}
+            {getComplexStatusLabel(complex)}
           </span>
         </div>
       </div>

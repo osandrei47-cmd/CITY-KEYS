@@ -14,6 +14,13 @@ export const complexStatusLabels: Record<ResidentialComplex["status"], string> =
   frozen: "Заморожен",
 };
 
+export function getComplexStatusLabel(complex: ResidentialComplex): string {
+  if (complex.slug === "yamburg" && complex.status === "under-construction") {
+    return "Построен";
+  }
+  return complexStatusLabels[complex.status];
+}
+
 const META_DESCRIPTION_MAX_LENGTH = 160;
 
 function truncateAtWord(text: string, maxLength: number): string {

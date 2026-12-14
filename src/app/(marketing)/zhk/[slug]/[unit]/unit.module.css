@@ -1,0 +1,28 @@
+.sheet { max-width: 1280px; margin: auto; padding: 28px clamp(16px, 4vw, 56px) 64px; }
+.grid { display: grid; gap: 24px; align-items: start; margin-top: 24px; }
+.plan { position: relative; width: 100%; height: clamp(360px, 66svh, 820px); background: white; border-radius: 5px; cursor: zoom-in; }
+.plan img { padding: 14px; }
+.info { padding: 12px 22px 18px; border: 1px solid var(--line); background: var(--surface); border-radius: 5px; }
+.pricing { display: grid; gap: 6px; margin: 22px 0; }
+.modal { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; background: white; overscroll-behavior: contain; }
+@media screen and (min-width: 900px) {
+  .grid { grid-template-columns: minmax(0, 1fr) 344px; }
+}
+@media screen and (max-width: 600px) {
+  .plan { height: clamp(330px, 112vw, 62svh); }
+  .sheet { padding-top: 12px; }
+}
+@page apartment { size: A4 portrait; margin: 12mm; }
+@media print {
+  .sheet { page: apartment; padding: 0; margin: 0; color: black; }
+  .sheet h1 { font-size: 21pt; }
+  .grid { display: block; margin-top: 4mm; }
+  .plan { display: block; height: 148mm; }
+  .plan img { padding: 0; }
+  .modal { display: none; }
+  .info { padding: 0; margin-top: 4mm; border: none; }
+  .info dl { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2mm; }
+  .info dl > div { display: block; font-size: 9pt; padding: 2mm 0; }
+  .pricing { display: flex; align-items: baseline; gap: 5mm; margin: 3mm 0; }
+  .pricing p { font-size: 11pt; }
+}
