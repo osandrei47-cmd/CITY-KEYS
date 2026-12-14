@@ -1,3 +1,4 @@
+import { ApartmentDirectory } from "@/components/zhk/yamburg-directory";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { RichText } from "@payloadcms/richtext-lexical/react";
@@ -299,6 +300,7 @@ export default async function ResidentialComplexPage({
               Выберите квартиру на плане дома
             </h3>
             <YamburgApartmentPicker offers={offers} />
+            <ApartmentDirectory />
           </div>
         ) : null}
 

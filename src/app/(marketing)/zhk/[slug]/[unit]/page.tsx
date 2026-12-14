@@ -1,3 +1,4 @@
+import { ApartmentData } from "@/components/zhk/yamburg-directory";
 import { ViewingRequest } from "@/components/zhk/viewing-request";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -36,7 +37,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function UnitPage({ params }: Props) {
-  const { apartmentNumber, path, back, template, floor, entrance } = await resolveUnit(params);
+  const unit = await resolveUnit(params);
+  const { apartmentNumber, path, back, template, floor, entrance } = unit;
   const payload = await getPayloadClient();
   const { docs: [complex] } = await payload.find({
     collection: "residential-complexes", limit: 1, depth: 0,
@@ -61,6 +63,7 @@ export default async function UnitPage({ params }: Props) {
 
   return (
     <article className={styles.sheet}>
+      <ApartmentData unit={unit} />
       <Link href={back} className="no-print inline-flex py-2 text-sm text-ink-secondary hover:text-accent">
         ← К выбору квартир на {floor}-м этаже
       </Link>

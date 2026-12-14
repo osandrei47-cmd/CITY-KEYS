@@ -1,3 +1,4 @@
+import { units } from "@/lib/yamburg-units";
 import type { MetadataRoute } from "next";
 import { getPayloadClient } from "@/lib/payload-client";
 import { hasHandBuiltProjectPage } from "@/lib/project-pages";
@@ -130,6 +131,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...projectEntries,
     ...listingEntries,
     ...complexEntries,
+    ...(complexDocs.some(complex => complex.slug === "yamburg")
+      ? units.map(unit => ({ url: SITE_URL + unit.path }))
+      : []),
     ...blogEntries,
     ...serviceEntries,
   ];
