@@ -1,0 +1,427 @@
+{
+  "facade": {
+    "image": "/images/yamburg/facade.webp",
+    "width": 1672,
+    "height": 941
+  },
+  "entranceZones": [
+    {
+      "entrance": 5,
+      "marker": {
+        "x": 280,
+        "y": 723
+      },
+      "points": [
+        [
+          19,
+          232
+        ],
+        [
+          156,
+          232
+        ],
+        [
+          156,
+          170
+        ],
+        [
+          320,
+          170
+        ],
+        [
+          320,
+          232
+        ],
+        [
+          438,
+          232
+        ],
+        [
+          438,
+          697
+        ],
+        [
+          19,
+          697
+        ]
+      ]
+    },
+    {
+      "entrance": 4,
+      "marker": {
+        "x": 555,
+        "y": 723
+      },
+      "points": [
+        [
+          438,
+          232
+        ],
+        [
+          712,
+          232
+        ],
+        [
+          712,
+          697
+        ],
+        [
+          438,
+          697
+        ]
+      ]
+    },
+    {
+      "entrance": 3,
+      "marker": {
+        "x": 840,
+        "y": 723
+      },
+      "points": [
+        [
+          712,
+          232
+        ],
+        [
+          712,
+          166
+        ],
+        [
+          842,
+          166
+        ],
+        [
+          842,
+          232
+        ],
+        [
+          1044,
+          232
+        ],
+        [
+          1044,
+          697
+        ],
+        [
+          712,
+          697
+        ]
+      ]
+    },
+    {
+      "entrance": 2,
+      "marker": {
+        "x": 1200,
+        "y": 723
+      },
+      "points": [
+        [
+          1044,
+          232
+        ],
+        [
+          1311,
+          232
+        ],
+        [
+          1311,
+          697
+        ],
+        [
+          1044,
+          697
+        ]
+      ]
+    },
+    {
+      "entrance": 1,
+      "marker": {
+        "x": 1466,
+        "y": 723
+      },
+      "points": [
+        [
+          1311,
+          232
+        ],
+        [
+          1311,
+          169
+        ],
+        [
+          1439,
+          169
+        ],
+        [
+          1439,
+          232
+        ],
+        [
+          1672,
+          232
+        ],
+        [
+          1672,
+          697
+        ],
+        [
+          1311,
+          697
+        ]
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "entrance": 1,
+      "image": "/images/yamburg/sections/section_01.webp",
+      "width": 2100,
+      "height": 1111,
+      "maskHeight": 370,
+      "coordinateHeight": 555.375,
+      "apartmentOffset": 0,
+      "floors": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "apartments": [
+        {
+          "templateNumber": 3,
+          "x": 287,
+          "y": 282
+        },
+        {
+          "templateNumber": 2,
+          "x": 219,
+          "y": 281
+        },
+        {
+          "templateNumber": 1,
+          "x": 239,
+          "y": 258
+        },
+        {
+          "templateNumber": 4,
+          "x": 569,
+          "y": 258
+        },
+        {
+          "templateNumber": 5,
+          "x": 763,
+          "y": 258
+        },
+        {
+          "templateNumber": 7,
+          "x": 841,
+          "y": 268
+        },
+        {
+          "templateNumber": 6,
+          "x": 715,
+          "y": 281
+        }
+      ]
+    },
+    {
+      "entrance": 2,
+      "image": "/images/yamburg/sections/section_02.webp",
+      "width": 2100,
+      "height": 1106,
+      "maskHeight": 368,
+      "coordinateHeight": 552.75,
+      "apartmentOffset": 56,
+      "floors": [
+        9
+      ],
+      "apartments": [
+        {
+          "templateNumber": 4,
+          "x": 335,
+          "y": 284
+        },
+        {
+          "templateNumber": 1,
+          "x": 212,
+          "y": 273
+        },
+        {
+          "templateNumber": 2,
+          "x": 399,
+          "y": 261
+        },
+        {
+          "templateNumber": 3,
+          "x": 640,
+          "y": 261
+        },
+        {
+          "templateNumber": 6,
+          "x": 821,
+          "y": 270
+        },
+        {
+          "templateNumber": 5,
+          "x": 806,
+          "y": 285
+        }
+      ]
+    },
+    {
+      "entrance": 3,
+      "image": "/images/yamburg/sections/section_03.webp",
+      "width": 2100,
+      "height": 1103,
+      "maskHeight": 368,
+      "coordinateHeight": 551.625,
+      "apartmentOffset": 104,
+      "floors": [
+        9
+      ],
+      "apartments": [
+        {
+          "templateNumber": 4,
+          "x": 211,
+          "y": 284
+        },
+        {
+          "templateNumber": 1,
+          "x": 204,
+          "y": 266
+        },
+        {
+          "templateNumber": 2,
+          "x": 392,
+          "y": 261
+        },
+        {
+          "templateNumber": 3,
+          "x": 652,
+          "y": 261
+        },
+        {
+          "templateNumber": 6,
+          "x": 823,
+          "y": 271
+        },
+        {
+          "templateNumber": 5,
+          "x": 700,
+          "y": 284
+        }
+      ]
+    },
+    {
+      "entrance": 4,
+      "image": "/images/yamburg/sections/section_04.webp",
+      "width": 2100,
+      "height": 1103,
+      "maskHeight": 368,
+      "coordinateHeight": 551.625,
+      "apartmentOffset": 152,
+      "floors": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "apartments": [
+        {
+          "templateNumber": 5,
+          "x": 341,
+          "y": 284
+        },
+        {
+          "templateNumber": 1,
+          "x": 223,
+          "y": 268
+        },
+        {
+          "templateNumber": 2,
+          "x": 293,
+          "y": 261
+        },
+        {
+          "templateNumber": 3,
+          "x": 491,
+          "y": 261
+        },
+        {
+          "templateNumber": 4,
+          "x": 812,
+          "y": 261
+        },
+        {
+          "templateNumber": 7,
+          "x": 844,
+          "y": 284
+        },
+        {
+          "templateNumber": 6,
+          "x": 780,
+          "y": 284
+        }
+      ]
+    },
+    {
+      "entrance": 5,
+      "image": "/images/yamburg/sections/section_05.webp",
+      "width": 2100,
+      "height": 1541,
+      "maskHeight": 514,
+      "coordinateHeight": 770.625,
+      "apartmentOffset": 208,
+      "floors": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "apartments": [
+        {
+          "templateNumber": 4,
+          "x": 326,
+          "y": 327
+        },
+        {
+          "templateNumber": 1,
+          "x": 224,
+          "y": 288
+        },
+        {
+          "templateNumber": 2,
+          "x": 380,
+          "y": 320
+        },
+        {
+          "templateNumber": 3,
+          "x": 636,
+          "y": 394
+        },
+        {
+          "templateNumber": 6,
+          "x": 718,
+          "y": 429
+        },
+        {
+          "templateNumber": 5,
+          "x": 681,
+          "y": 426
+        }
+      ]
+    }
+  ]
+}

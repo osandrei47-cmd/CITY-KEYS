@@ -9,12 +9,14 @@ import { RoomsFilter } from "@/components/ui/rooms-filter";
 import { ComingSoonNote } from "@/components/ui/coming-soon-note";
 import { PhotoLightbox } from "@/components/ui/photo-lightbox";
 import { ZhkPresentationForm } from "@/components/zhk/presentation-form";
+import { YamburgApartmentPicker } from "@/components/zhk/yamburg-apartment-picker";
 import { IconCheck } from "@/components/ui/icons";
 import { getPayloadClient } from "@/lib/payload-client";
 import { zhkPresentationExists } from "@/lib/zhk-presentation-s3";
 import { zhkVideoExists, zhkVideoUrl } from "@/lib/zhk-video";
 import { ZHK_KEY_FACTS } from "@/lib/zhk-key-facts";
 import { isMediaDoc, type Listing } from "@/lib/listing-types";
+import type { Apartment } from "@/payload-types";
 import {
   buildComplexMetaDescription,
   buildComplexMetaTitle,
@@ -37,7 +39,7 @@ async function getComplex(slug: string) {
   return (docs[0] as unknown as ResidentialComplex) ?? null;
 }
 
-async function getComplexListings(complexId: number) {
+async function getComplexListings(complexId: number, excludeIds: number[] = [], apartmentsOnly = false) {
   const payload = await getPayloadClient();
   const { docs } = await payload.find({
     collection: "listings",
@@ -49,7 +51,23 @@ async function getComplexListings(complexId: number) {
     depth: 1,
     limit: 200,
   });
-  return docs as unknown as Listing[];
+  return (docs as unknown as Listing[]).filter(
+    (listing) =>
+      !excludeIds.includes(listing.id) &&
+      (!apartmentsOnly || listing.propertyType === "kvartiry"),
+  );
+}
+
+async function getComplexApartments(complexId: number) {
+  const payload = await getPayloadClient();
+  const { docs } = await payload.find({
+    collection: "apartments",
+    where: { residentialComplex: { equals: complexId } },
+    sort: "apartmentNumber",
+    depth: 0,
+    limit: 200,
+  });
+  return docs as Apartment[];
 }
 
 export async function generateMetadata({
@@ -95,9 +113,15 @@ export default async function ResidentialComplexPage({
   const { rooms: roomsParam } = await searchParams;
   const complex = await getComplex(slug);
   if (!complex) notFound();
+  const isYamburg = complex.slug === "yamburg";
 
-  const [fetchedListings, hasPresentation, hasVideo] = await Promise.all([
-    getComplexListings(complex.id),
+  const [fetchedListings, apartments, hasPresentation, hasVideo] = await Promise.all([
+    getComplexListings(
+      complex.id,
+      isYamburg ? [36, 37, 40] : [],
+      isYamburg,
+    ),
+    isYamburg ? getComplexApartments(complex.id) : Promise.resolve([]),
     zhkPresentationExists(complex.slug),
     zhkVideoExists(complex.slug),
   ]);
@@ -134,8 +158,8 @@ export default async function ResidentialComplexPage({
         eyebrow="Новостройка"
         title={complex.title}
         subtitle={complex.shortDescription || undefined}
-        photoSrc={cover?.url || undefined}
-        photoAlt={cover?.alt || complex.title}
+        photoSrc={cover?.url || (isYamburg ? "/images/yamburg/facade.webp" : undefined)}
+        photoAlt={cover?.alt || (isYamburg ? "Фасад корпуса 4 ЖК «Ямбург» в Кингисеппе" : complex.title)}
         photoAssetHint={`фото ЖК «${complex.title}»`}
       />
 
@@ -230,24 +254,50 @@ export default async function ResidentialComplexPage({
       <Section className="pt-0 pb-24">
         <div className="mb-6 flex flex-col gap-4">
           <h2 className="text-[22px] font-extrabold">Планировки</h2>
-          <RoomsFilter slug={complex.slug} activeRooms={activeRooms} availableRooms={availableRooms} />
+          {!isYamburg ? (
+            <RoomsFilter slug={complex.slug} activeRooms={activeRooms} availableRooms={availableRooms} />
+          ) : null}
         </div>
+
+        {isYamburg ? (
+          <div className="mb-12">
+            <Eyebrow>Квартиры корпуса 4</Eyebrow>
+            <h3 className="mb-6 mt-3 text-[20px] font-extrabold">
+              Выберите квартиру на плане дома
+            </h3>
+            <YamburgApartmentPicker apartments={apartments} />
+          </div>
+        ) : null}
 
         {listings.length ? (
           visibleListings.length ? (
-            <div className="grid gap-8 md:grid-cols-3">
-              {visibleListings.map((listing) => (
-                <ListingCard key={listing.id} listing={listing} />
-              ))}
+            <div>
+              {isYamburg ? (
+                <h3 className="mb-6 text-[18px] font-extrabold">Другие предложения комплекса</h3>
+              ) : null}
+              {isYamburg ? (
+                <div className="mb-6">
+                  <RoomsFilter
+                    slug={complex.slug}
+                    activeRooms={activeRooms}
+                    availableRooms={availableRooms}
+                  />
+                </div>
+              ) : null}
+              <div className="grid gap-8 md:grid-cols-3">
+                {visibleListings.map((listing) => (
+                  <ListingCard key={listing.id} listing={listing} />
+                ))}
+              </div>
             </div>
           ) : (
             <p className="text-[14px] text-ink-secondary">
               По этому фильтру планировок пока нет — попробуйте другой вариант.
             </p>
           )
-        ) : (
+        ) : !isYamburg ? (
           <ComingSoonNote>Планировки скоро появятся — следите за обновлениями.</ComingSoonNote>
-        )}
+        ) : null}
       </Section>
     </>
   );

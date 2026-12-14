@@ -94,6 +94,14 @@ async function main() {
     // access_token/refresh_token для публикации от имени админа группы.
     ["vk_oauth", "access_token"],
     ["vk_oauth", "device_id"],
+    // Квартирография для страницы ЖК «Ямбург», корпус 4.
+    ["apartments", "apartment_key"],
+    ["apartments", "residential_complex_id"],
+    ["apartments", "apartment_number"],
+    ["apartments", "entrance"],
+    ["apartments", "floor"],
+    ["apartments", "price"],
+    ["apartments", "status"],
   ];
 
   let allOk = true;
@@ -120,6 +128,10 @@ async function main() {
     [
       "projects.gallery",
       () => payload.find({ collection: "projects", limit: 1, depth: 1 }),
+    ],
+    [
+      "apartments",
+      () => payload.find({ collection: "apartments", limit: 1, depth: 0 }),
     ],
   ];
   for (const [label, run] of probes) {

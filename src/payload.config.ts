@@ -19,6 +19,7 @@ import { ResidentialComplexes } from "./collections/ResidentialComplexes";
 import { Projects } from "./collections/Projects";
 import { BlogPosts } from "./collections/BlogPosts";
 import { Services } from "./collections/Services";
+import { Apartments } from "./collections/Apartments";
 import { VkOAuth } from "./globals/VkOAuth";
 
 const filename = fileURLToPath(import.meta.url);
@@ -66,6 +67,7 @@ export default buildConfig({
     Projects,
     BlogPosts,
     Services,
+    Apartments,
   ],
   globals: [VkOAuth],
   editor: lexicalEditor(),

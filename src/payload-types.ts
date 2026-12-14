@@ -78,6 +78,7 @@ export interface Config {
     projects: Project;
     'blog-posts': BlogPost;
     services: Service;
+    apartments: Apartment;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -106,6 +107,7 @@ export interface Config {
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
     'blog-posts': BlogPostsSelect<false> | BlogPostsSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
+    apartments: ApartmentsSelect<false> | ApartmentsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -742,6 +744,39 @@ export interface Service {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "apartments".
+ */
+export interface Apartment {
+  id: number;
+  apartmentKey: string;
+  residentialComplex: number | ResidentialComplex;
+  apartmentNumber: number;
+  entrance: '1' | '2' | '3' | '4' | '5';
+  floor: number;
+  rooms: '1' | '2' | '3';
+  areaTotal: number;
+  areaWithBalcony?: number | null;
+  areaLiving: number;
+  areaKitchen: number;
+  areaBalcony: number;
+  /**
+   * Не заполняйте, пока стоимость не подтверждена.
+   */
+  pricePerSquareMeter?: number | null;
+  /**
+   * Не заполняйте, пока стоимость не подтверждена.
+   */
+  price?: number | null;
+  status: 'availability-unknown' | 'available' | 'reserved' | 'sold';
+  /**
+   * Техническое поле для связи с планировкой из квартирографии.
+   */
+  layoutCode: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -807,6 +842,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'services';
         value: number | Service;
+      } | null)
+    | ({
+        relationTo: 'apartments';
+        value: number | Apartment;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1154,6 +1193,29 @@ export interface ServicesSelect<T extends boolean = true> {
   metaDescription?: T;
   order?: T;
   isPublished?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "apartments_select".
+ */
+export interface ApartmentsSelect<T extends boolean = true> {
+  apartmentKey?: T;
+  residentialComplex?: T;
+  apartmentNumber?: T;
+  entrance?: T;
+  floor?: T;
+  rooms?: T;
+  areaTotal?: T;
+  areaWithBalcony?: T;
+  areaLiving?: T;
+  areaKitchen?: T;
+  areaBalcony?: T;
+  pricePerSquareMeter?: T;
+  price?: T;
+  status?: T;
+  layoutCode?: T;
   updatedAt?: T;
   createdAt?: T;
 }
