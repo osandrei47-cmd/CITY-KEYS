@@ -1,3 +1,4 @@
+import { sendLeadTelegram } from "@/lib/send-lead-telegram";
 import type { CollectionConfig } from "payload";
 import { sendLeadNotification } from "@/lib/send-lead-email";
 import { DEAL_STAGES } from "@/lib/lead-deal-stages";
@@ -194,6 +195,9 @@ export const Leads: CollectionConfig = {
         // Не await'им — письмо уходит в фоне, чтобы форма на сайте не ждала
         // ответа SMTP (может занимать до минуты). Заявка к этому моменту уже
         // сохранена в базе, так что сбой отправки почты на неё не влияет.
+        void sendLeadTelegram(doc).catch(() => {
+          console.error("[Leads] Не удалось отправить уведомление в Telegram", doc.id);
+        });
         sendLeadNotification(doc).catch((error) => {
           console.error("[Leads afterChange] не удалось отправить email-уведомление", error);
         });
