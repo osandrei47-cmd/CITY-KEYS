@@ -1,3 +1,4 @@
+import { sendLeadMax } from "@/lib/send-lead-max";
 import { sendLeadTelegram } from "@/lib/send-lead-telegram";
 import type { CollectionConfig } from "payload";
 import { sendLeadNotification } from "@/lib/send-lead-email";
@@ -195,9 +196,17 @@ export const Leads: CollectionConfig = {
         // Не await'им — письмо уходит в фоне, чтобы форма на сайте не ждала
         // ответа SMTP (может занимать до минуты). Заявка к этому моменту уже
         // сохранена в базе, так что сбой отправки почты на неё не влияет.
-        void sendLeadTelegram(doc).catch(() => {
-          console.error("[Leads] Не удалось отправить уведомление в Telegram", doc.id);
-        });
+        const maxToken = process.env.MAX_BOT_TOKEN?.trim() ?? "";
+        const maxUserId = process.env.MAX_USER_ID?.trim() ?? "";
+        if (maxToken || maxUserId) {
+          void sendLeadMax(doc, maxToken, maxUserId).catch((error: Error) => {
+            console.error("[Leads] Уведомление MAX", doc.id, error.message);
+          });
+        } else {
+          void sendLeadTelegram(doc).catch(() => {
+            console.error("[Leads] Не удалось отправить уведомление в Telegram", doc.id);
+          });
+        }
         sendLeadNotification(doc).catch((error) => {
           console.error("[Leads afterChange] не удалось отправить email-уведомление", error);
         });

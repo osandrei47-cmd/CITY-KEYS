@@ -1,20 +1,6 @@
 import { request } from "node:https";
 import type { Lead } from "@/payload-types";
-import { LEAD_SOURCE_LABELS } from "@/lib/lead-sources";
-
-export function telegramLeadText(lead: Lead) {
-  // Не пересылаем в Telegram контакты клиента и произвольный текст из формы.
-  const apartment = lead.source === "katalog-obyekt"
-    && lead.message?.match(/^Заявка на просмотр квартиры №(\d{1,4}) в ЖК «Ямбург», корпус 4\n/);
-  const source = apartment
-    ? `ЖК «Ямбург», корпус 4 · квартира №${apartment[1]}`
-    : LEAD_SOURCE_LABELS[lead.source] ?? "Сайт";
-  return [
-    `CITY KEYS · Новая заявка №${lead.id}`,
-    source,
-    `https://city-keys.ru/staff-x7k2/collections/leads/${lead.id}`,
-  ].join("\n");
-}
+import { messengerLeadText } from "@/lib/messenger-lead-text";
 
 export async function sendLeadTelegram(lead: Lead): Promise<void> {
   const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
@@ -47,7 +33,7 @@ export async function sendLeadTelegram(lead: Lead): Promise<void> {
     req.on("error", () => reject(new Error("Ошибка соединения с Telegram")));
     req.end(JSON.stringify({
       chat_id: chat,
-      text: telegramLeadText(lead),
+      text: messengerLeadText(lead),
       link_preview_options: { is_disabled: true },
       protect_content: true,
     }));
