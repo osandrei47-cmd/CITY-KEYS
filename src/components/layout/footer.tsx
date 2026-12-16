@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { Container } from "./container";
+import { YandexMetrika } from "./yandex-metrika";
 import { mainNav, legalNav, contacts } from "@/lib/nav";
+
+const metrikaId = 115136302;
 
 export function Footer() {
   return (
@@ -48,6 +51,7 @@ export function Footer() {
               {item.label}
             </Link>
           ))}
+          <YandexMetrika counterId={metrikaId} />
         </div>
       </Container>
 
