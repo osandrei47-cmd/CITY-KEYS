@@ -46,6 +46,19 @@ export const Leads: CollectionConfig = {
       options: LEAD_SOURCES.map(({ value, label }) => ({ value, label })),
     },
     {
+      name: "reportStatus",
+      label: "Статус отчёта о стоимости",
+      type: "select",
+      admin: { condition: (data) => data?.source === "seller-report" },
+      options: [
+        { value: "pending", label: "Ожидает подготовки" },
+        { value: "working", label: "В работе" },
+        { value: "ready", label: "Подготовлен" },
+        { value: "sent", label: "Отправлен" },
+        { value: "meeting", label: "Назначена встреча" },
+      ],
+    },
+    {
       name: "message",
       label: "Комментарий / сообщение от клиента",
       type: "textarea",

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 type Consent = "accepted" | "declined";
-type CounterCommand = [number, "init" | "hit" | "destruct", ...unknown[]];
+type CounterCommand = [number, "init" | "hit" | "reachGoal" | "destruct", ...unknown[]];
 type Counter = ((...command: CounterCommand) => void) & {
   a?: CounterCommand[];
   l?: number;
@@ -116,7 +116,18 @@ export function YandexMetrika({ counterId }: { counterId: number }) {
       // Блокировщик аналитики не должен мешать работе сайта.
     });
 
-    return () => { obsolete = true; };
+    function trackSeller(event: Event) {
+      const goal = (event as CustomEvent).detail;
+      if (pathname === "/prodat" && getConsent() === "accepted" && initialized.current &&
+          typeof goal === "string" && /^(report|review|talk)_(open|sent)$/.test(goal)) {
+        browser.ym?.(counterId, "reachGoal", "seller_" + goal);
+      }
+    }
+    window.addEventListener("city-keys:seller", trackSeller);
+    return () => {
+      obsolete = true;
+      window.removeEventListener("city-keys:seller", trackSeller);
+    };
   }, [consent, counterId, pathname]);
 
   function choose(value: Consent) {

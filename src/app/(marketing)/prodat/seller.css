@@ -1,0 +1,365 @@
+.seller {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.sell-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(72px, 8vw, 130px) 0;
+  background: #090c10;
+}
+.sell-hero > img {
+  object-fit: cover;
+  object-position: 68% 42%;
+  width: 56% !important;
+  right: 0 !important;
+  left: auto !important;
+}
+.sell-hero:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #090c10 44%, transparent 76%),
+    linear-gradient(0deg, #090c10, transparent 24%);
+}
+.seller h1,
+.seller h2,
+.seller h3 {
+  font-weight: 800;
+  line-height: 1.12;
+  text-wrap: balance;
+  letter-spacing: -0.035em;
+}
+.seller h1 {
+  max-width: min(47vw, 560px);
+  font-size: clamp(40px, 4.5vw, 64px);
+  margin: 24px 0;
+}
+.sell-hero h1 span {
+  display: block;
+  color: var(--accent);
+}
+.seller h2 {
+  font-size: clamp(30px, 3.4vw, 48px);
+  margin: 18px 0 32px;
+}
+.seller h3 {
+  font-size: 23px;
+}
+.seller .sell-tag {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: var(--accent);
+  margin: 0;
+}
+.sell-intro {
+  max-width: min(49vw, 535px);
+  font-size: 18px;
+  margin-bottom: 32px;
+  color: #d4d8dc;
+}
+.sell-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.sell-primary,
+.sell-secondary {
+  padding: 14px 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.4;
+  border-radius: 4px;
+  cursor: pointer;
+  min-height: 50px;
+  transition: background 0.2s;
+}
+.sell-primary {
+  color: #0d0f12;
+  background: var(--accent);
+}
+.sell-primary:hover {
+  background: #edb579;
+}
+.sell-secondary {
+  border: 1px solid currentColor;
+}
+.sell-secondary:hover {
+  background: #9992;
+}
+.seller button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.sell-section {
+  padding: clamp(48px, 6vw, 90px) 0;
+  border-bottom: 1px solid var(--line);
+}
+.sell-grid,
+.sell-docs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(32px, 6vw, 96px);
+  align-items: center;
+}
+.sell-section p:not(.sell-tag) {
+  color: #b4bdc6;
+  margin: 14px 0 22px;
+}
+.sell-paper,
+.sell-panel {
+  padding: clamp(22px, 3vw, 42px);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.sell-paper {
+  background: #f4efe6;
+  color: #242321;
+  box-shadow: 0 12px 50px #0003;
+}
+.sell-paper h3 {
+  margin-top: 32px;
+}
+.sell-section .sell-paper p:not(.sell-tag) {
+  color: #615e57;
+  font-size: 14px;
+}
+.sell-bar {
+  margin: 22px 0;
+  font-size: 14px;
+}
+.sell-bar > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.sell-bar > div + div {
+  margin-top: 8px;
+  background: #dedad2;
+}
+.sell-bar i {
+  display: block;
+  height: 6px;
+}
+.sell-docs {
+  align-items: start;
+}
+.sell-docs > .no-print label,
+.seller details {
+  display: block;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+.sell-docs > .no-print label,
+.seller summary,
+.seller button {
+  cursor: pointer;
+}
+.seller input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  margin-right: 10px;
+}
+.sell-docs ul {
+  list-style: disc;
+  padding-left: 20px;
+  margin: 18px 0 28px;
+}
+.sell-docs li {
+  margin: 8px 0;
+}
+.seller summary {
+  font-weight: 700;
+}
+.seller a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.seller blockquote {
+  font-size: 22px;
+}
+.sell-last {
+  text-align: center;
+  padding: 42px 0;
+}
+.sell-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: clamp(22px, 4vw, 42px);
+  width: min(94vw, 630px);
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+  color-scheme: dark;
+}
+body:has(.sell-dialog[open]) {
+  overflow: hidden;
+}
+.sell-dialog::backdrop {
+  background: #000b;
+  backdrop-filter: blur(5px);
+}
+.sell-dialog h2 {
+  font-size: 28px;
+  margin-bottom: 20px;
+}
+.sell-dialog label {
+  font-size: 14px;
+}
+.sell-dialog input:not([type="checkbox"], [hidden]),
+.sell-dialog select,
+.sell-dialog textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 11px 12px;
+  border: 1px solid #49515c;
+  border-radius: 4px;
+  font-size: 16px;
+}
+.sell-contract {
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+  margin: 24px 0;
+}
+.sell-contract h3 {
+  color: var(--accent);
+}
+@media (max-width: 850px) {
+  .sell-grid,
+  .sell-docs {
+    grid-template-columns: 1fr;
+  }
+  .sell-hero {
+    padding: 0 0 46px;
+  }
+  .sell-hero > img {
+    position: relative !important;
+    width: 100% !important;
+    height: clamp(235px, 64vw, 410px) !important;
+    object-position: 60% 35%;
+  }
+  .sell-hero:after {
+    background: linear-gradient(transparent 62%, #090c10);
+    height: clamp(235px, 64vw, 410px);
+  }
+  .sell-hero > div {
+    margin-top: -36px;
+  }
+  .sell-intro {
+    max-width: 100%;
+    font-size: 16px;
+  }
+  .seller h1 {
+    max-width: 100%;
+    font-size: clamp(26px, 8vw, 52px);
+    margin: 16px 0;
+  }
+}
+@media (max-width: 600px) {
+  .seller .sell-dialog {
+    padding: 18px 16px;
+    max-height: 94dvh;
+  }
+  .sell-dialog h2 {
+    font-size: clamp(21px, 5.7vw, 26px);
+    margin: 18px 0 14px;
+  }
+  .sell-dialog fieldset {
+    gap: 12px;
+  }
+  .sell-dialog input:not([type="checkbox"], [hidden]),
+  .sell-dialog textarea,
+  .sell-dialog select {
+    margin-top: 3px;
+    padding: 9px 10px;
+  }
+  .sell-dialog .sell-tag {
+    padding-right: 36px;
+  }
+  .sell-contract .sell-primary,
+  .sell-row button,
+  .sell-last button {
+    width: 100%;
+  }
+  .sell-last[data-sticky="true"] {
+    position: sticky;
+    bottom: 0;
+    background: var(--bg);
+    padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+    z-index: 5;
+  }
+}
+@media (max-width: 380px) {
+  .seller > div,
+  .sell-hero > div {
+    padding-inline: 16px;
+  }
+  .sell-panel, .sell-paper {
+    padding: 18px 14px;
+  }
+  .sell-primary, .sell-secondary {
+    padding-inline: 12px;
+    gap: 6px;
+  }
+  .sell-section h2 {
+    font-size: 26px;
+  }
+}
+@media print {
+  body:has(.seller) > :not(main),
+  body[data-sell-print="docs"] #sell-report,
+  body[data-sell-print="report"] #sell-docs,
+  .seller .no-print {
+    display: none !important;
+  }
+  .seller .sell-section {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+  .seller .sell-docs {
+    display: block;
+  }
+  .seller .sell-panel,
+  .seller .sell-paper {
+    box-shadow: none;
+    padding: 0;
+    background: white;
+  }
+  .seller .sell-section p:not(.sell-tag) {
+    color: #333;
+    margin: 10px 0;
+  }
+  .seller {
+    font-size: 13px;
+  }
+  .seller h2 {
+    font-size: 25px;
+    margin: 10px 0;
+  }
+  .seller h3 {
+    font-size: 18px;
+  }
+  .seller li {
+    break-inside: avoid;
+  }
+}

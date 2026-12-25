@@ -43,7 +43,7 @@ export const metadata: Metadata = {
 
 const directions = [
   { label: "Купить", href: "/katalog", icon: KeyRound },
-  { label: "Продать", href: "/kontakty", icon: HouseUpIcon },
+  { label: "Продать", href: "/prodat", icon: HouseUpIcon },
   { label: "Снять / Сдать", href: "/katalog?deal=rent", icon: CalendarDays },
   { label: "Новостройки", href: "/novostroyki", icon: CraneIcon },
 ];

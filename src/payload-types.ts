@@ -404,6 +404,9 @@ export interface Lead {
   phone: string;
   email?: string | null;
   source:
+    | 'seller-report'
+    | 'seller-review'
+    | 'seller-talk'
     | 'kontakty-form'
     | 'ipoteka-calculator'
     | 'ipoteka-quiz'
@@ -413,6 +416,7 @@ export interface Lead {
     | 'zhk-presentation'
     | 'other';
   message?: string | null;
+  reportStatus?: ('pending' | 'working' | 'ready' | 'sent' | 'meeting') | null;
   interestType?: ('personal' | 'investment') | null;
   notes?:
     | {
@@ -1019,6 +1023,7 @@ export interface LeadsSelect<T extends boolean = true> {
   email?: T;
   source?: T;
   message?: T;
+  reportStatus?: T;
   interestType?: T;
   notes?:
     | T

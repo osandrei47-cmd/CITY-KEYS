@@ -19,6 +19,7 @@ const STATIC_PATHS = [
   "/katalog",
   "/proekty",
   "/novostroyki",
+  "/prodat",
   "/uslugi",
   "/ipoteka",
   "/strahovanie",
